@@ -3,35 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CLARK HE // #26 EE TELEMETRY PIT WALL</title>
+  <title>CLARK HE // #26 EE × F1 TELEMETRY</title>
   <style>
     :root {
-      --bg: #08090c;
-      --surface: rgba(16, 19, 25, 0.9);
-      --surface-solid: #101319;
-      --text: #f3f5f8;
-      --muted: #8b95a5;
-      --accent: #e10600;       /* F1 Racing Red */
-      --accent-glow: rgba(225, 6, 0, 0.35);
-      --ers: #00e5ff;          /* ERS Cyan */
-      --purple: #b84dff;       /* Fastest Sector Purple */
-      --green: #00d26a;        /* Personal Best / Nominal */
-      --amber: #ffb800;        /* Caution / WEC Yellow */
-      --border: rgba(255, 255, 255, 0.1);
+      --bg: #06090f;
+      --panel: rgba(12, 18, 29, 0.88);
+      --panel-solid: #0c121d;
+      --text: #eef4fc;
+      --muted: #7f92ad;
+      --cyan: #00e5ff;
+      --red: #e10600;
+      --emerald: #00d67d;
+      --amber: #ffb800;
+      --purple: #b84dff;
+      --border: rgba(0, 229, 255, 0.2);
+      --border-soft: rgba(255, 255, 255, 0.09);
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    /* Mode QUALI (Purple Sector) */
-    body.mode-quali {
-      --accent: #b84dff;
-      --accent-glow: rgba(184, 77, 255, 0.35);
-    }
-
-    /* Mode NIGHT STINT (Le Mans WEC + Photo FPM) */
-    body.mode-night {
-      --accent: #d4ff00;
-      --accent-glow: rgba(212, 255, 0, 0.3);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -46,123 +34,248 @@
       overflow-x: hidden;
     }
 
-    /* Texture fibre de carbone subtile */
-    .carbon-bg {
+    /* Fond grille technique EE minimaliste */
+    .grid-bg {
       position: fixed;
       inset: 0;
       z-index: -2;
-      background-color: var(--bg);
       background-image:
-        linear-gradient(45deg, rgba(255,255,255,0.018) 25%, transparent 25%),
-        linear-gradient(-45deg, rgba(255,255,255,0.018) 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.018) 75%),
-        linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.018) 75%);
-      background-size: 16px 16px;
-      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+        linear-gradient(rgba(0, 229, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.04) 1px, transparent 1px);
+      background-size: 38px 38px;
     }
 
-    /* Photo FPM optionnelle (activée en Night Stint ou via bouton) */
-    .photo-layer {
+    .photo-bg {
       position: fixed;
       inset: 0;
-      z-index: -1;
+      z-index: -3;
       background-image:
-        linear-gradient(180deg, rgba(8,9,12,0.72) 0%, rgba(8,9,12,0.92) 100%),
+        radial-gradient(circle at center, rgba(6, 9, 15, 0.74), rgba(6, 9, 15, 0.95)),
         url("fpm sponsor.jpeg");
       background-size: cover;
       background-position: center;
       opacity: 0;
-      transition: opacity 0.5s ease;
+      transition: opacity 0.45s ease;
+    }
+
+    body.show-bg-photo .photo-bg { opacity: 1; }
+
+    /* =================================================
+       1. ÉCRAN INTRO : 5 FEUX F1 + POWER + LOADING
+       ================================================= */
+    #intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at center, #0e1729 0%, #05070c 78%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+
+    #intro-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
       pointer-events: none;
     }
 
-    body.mode-night .photo-layer,
-    body.photo-on .photo-layer {
-      opacity: 1;
+    .intro-kicker {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      letter-spacing: 2.5px;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+      text-align: center;
     }
 
-    /* Barre supérieure Pit Wall + LEDs RPM */
+    /* Rampe des 5 feux F1 */
+    .f1-gantry {
+      display: flex;
+      gap: 0.85rem;
+      padding: 1rem 1.25rem;
+      background: #080b11;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      margin-bottom: 2rem;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .light-pod {
+      width: 42px;
+      padding: 0.55rem 0;
+      background: #121722;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lamp {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #1d1418;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: background 0.08s, box-shadow 0.08s;
+    }
+
+    .light-pod.red .lamp {
+      background: #ff1e1e;
+      box-shadow: 0 0 14px #ff1e1e, 0 0 32px rgba(255, 30, 30, 0.65);
+    }
+
+    .light-pod.green .lamp {
+      background: var(--emerald);
+      box-shadow: 0 0 14px var(--emerald), 0 0 28px rgba(0, 214, 125, 0.55);
+    }
+
+    /* Bouton Ignition / Power */
+    .ignition-btn {
+      width: 136px;
+      height: 136px;
+      border-radius: 50%;
+      border: 2px solid var(--cyan);
+      background: rgba(0, 229, 255, 0.06);
+      color: var(--cyan);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      box-shadow: 0 0 28px rgba(0, 229, 255, 0.2), inset 0 0 18px rgba(0, 229, 255, 0.1);
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+
+    .ignition-btn:hover:not(:disabled) {
+      transform: scale(1.05);
+      border-color: var(--red);
+      color: var(--text);
+      box-shadow: 0 0 38px rgba(225, 6, 0, 0.35), inset 0 0 20px rgba(225, 6, 0, 0.18);
+    }
+
+    .ignition-btn:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .ignition-icon { font-size: 1.9rem; line-height: 1; }
+
+    /* Barre de chargement télémétrie */
+    .loader-box {
+      width: 100%;
+      max-width: 360px;
+      margin-top: 1.75rem;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .loader-box.active { opacity: 1; }
+
+    .loader-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--cyan);
+      margin-bottom: 0.45rem;
+    }
+
+    .loader-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 0.7rem;
+    }
+
+    .loader-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--red), var(--cyan), var(--emerald));
+      transition: width 0.08s linear;
+    }
+
+    .loader-log {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      min-height: 1.2rem;
+    }
+
+    .skip-intro {
+      margin-top: 1.25rem;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .skip-intro:hover { color: var(--text); }
+
+    /* =================================================
+       2. NAVIGATION HUD
+       ================================================= */
     header {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(8, 9, 12, 0.94);
+      background: rgba(6, 9, 15, 0.9);
       backdrop-filter: blur(10px);
-      border-bottom: 2px solid var(--accent);
+      border-bottom: 1px solid var(--border);
     }
 
-    .rpm-strip {
-      max-width: 1180px;
+    .nav-inner {
+      max-width: 1160px;
       margin: 0 auto;
-      padding: 0.4rem 1.25rem 0;
-      display: flex;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .rpm-led {
-      width: 24px;
-      height: 5px;
-      border-radius: 2px;
-      background: rgba(255,255,255,0.08);
-      transition: background 0.08s, box-shadow 0.08s;
-    }
-
-    .rpm-led.on-green { background: var(--green); box-shadow: 0 0 8px var(--green); }
-    .rpm-led.on-red { background: #ff2a2a; box-shadow: 0 0 8px #ff2a2a; }
-    .rpm-led.on-purple { background: var(--purple); box-shadow: 0 0 10px var(--purple); }
-
-    .nav-bar {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 0.7rem 1.25rem;
+      padding: 0.8rem 1.25rem;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 0.9rem;
+      gap: 0.85rem;
     }
 
-    .driver-badge {
+    .brand {
       display: flex;
       align-items: center;
-      gap: 0.7rem;
+      gap: 0.65rem;
       text-decoration: none;
       color: var(--text);
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 0.92rem;
     }
 
-    .car-num {
-      font-family: var(--mono);
-      font-weight: 900;
+    .car-tag {
+      background: var(--red);
+      color: #fff;
       font-style: italic;
-      font-size: 1.05rem;
-      background: var(--accent);
-      color: #08090c;
-      padding: 0.15rem 0.55rem;
-      transform: skewX(-12deg);
-    }
-
-    .driver-name {
-      font-weight: 800;
-      letter-spacing: 1px;
-      font-size: 0.95rem;
-      text-transform: uppercase;
-    }
-
-    .driver-sub {
-      font-family: var(--mono);
-      font-size: 0.7rem;
-      color: var(--muted);
-      display: block;
+      padding: 0.15rem 0.48rem;
+      border-radius: 3px;
+      transform: skewX(-10deg);
+      font-size: 0.85rem;
     }
 
     .nav-links {
       display: flex;
-      gap: 1.25rem;
+      gap: 1.3rem;
       list-style: none;
       font-family: var(--mono);
       font-size: 0.78rem;
-      text-transform: uppercase;
     }
 
     .nav-links a {
@@ -171,130 +284,152 @@
       transition: color 0.2s;
     }
 
-    .nav-links a:hover { color: var(--text); }
+    .nav-links a:hover { color: var(--cyan); }
 
-    /* Sélecteur rotatif de volant (Dial) */
-    .mode-dial {
+    .nav-actions {
       display: flex;
-      background: rgba(255,255,255,0.04);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 2px;
-      gap: 2px;
+      gap: 0.45rem;
     }
 
-    .dial-btn {
+    .hud-chip {
       font-family: var(--mono);
       font-size: 0.7rem;
       font-weight: 700;
-      padding: 0.3rem 0.6rem;
-      border: none;
-      background: transparent;
-      color: var(--muted);
+      padding: 0.35rem 0.65rem;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: rgba(0, 229, 255, 0.06);
+      color: var(--cyan);
       cursor: pointer;
-      border-radius: 3px;
       transition: all 0.2s;
     }
 
-    .dial-btn.active {
-      background: var(--accent);
-      color: #08090c;
+    .hud-chip:hover, .hud-chip.active {
+      background: var(--cyan);
+      color: #06090f;
     }
 
-    /* Layout Principal */
+    .hud-chip.red {
+      border-color: rgba(225, 6, 0, 0.5);
+      color: #ff5b57;
+      background: rgba(225, 6, 0, 0.08);
+    }
+
+    .hud-chip.red:hover {
+      background: var(--red);
+      color: #fff;
+    }
+
+    /* =================================================
+       3. STRUCTURE & PANNEAUX HUD
+       ================================================= */
     main {
-      max-width: 1180px;
+      max-width: 1160px;
       margin: 0 auto;
-      padding: 1.5rem 1.25rem 5.5rem;
+      padding: 0 1.25rem 5rem;
     }
 
     section {
-      padding: 2.5rem 0;
-      border-bottom: 1px solid var(--border);
+      padding: 3rem 0;
+      border-bottom: 1px dashed rgba(0, 229, 255, 0.16);
     }
 
     section:last-of-type { border-bottom: none; }
 
-    /* Cartes Pit Wall */
-    .pit-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-top: 3px solid var(--accent);
-      border-radius: 6px;
-      padding: 1.4rem;
+    .hud-panel {
       position: relative;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.5rem;
+      backdrop-filter: blur(6px);
     }
 
-    .card-kicker {
-      font-family: var(--mono);
-      font-size: 0.72rem;
-      color: var(--accent);
-      letter-spacing: 1.4px;
-      text-transform: uppercase;
-      margin-bottom: 0.6rem;
+    .hud-panel::before,
+    .hud-panel::after {
+      content: "";
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      border-color: var(--cyan);
+      border-style: solid;
+      pointer-events: none;
+    }
+
+    .hud-panel::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+    .hud-panel::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+    .sec-head {
       display: flex;
       justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .sec-head h2 {
+      font-family: var(--mono);
+      font-size: 1.25rem;
+      letter-spacing: 0.8px;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .sec-head h2::before {
+      content: "";
+      width: 4px;
+      height: 1.15em;
+      background: var(--red);
+      display: inline-block;
+      transform: skewX(-12deg);
+    }
+
+    .sec-head span {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    /* Hero minimaliste */
+    .hero-panel {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 2rem;
       align-items: center;
     }
 
-    /* Section Hero : Pilote + Cockpit Interactif */
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.05fr 1fr;
-      gap: 1.5rem;
-      align-items: stretch;
+    @media (max-width: 820px) {
+      .hero-panel { grid-template-columns: 1fr; }
     }
 
-    @media (max-width: 900px) {
-      .hero-grid { grid-template-columns: 1fr; }
+    .hero-kicker {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--cyan);
+      letter-spacing: 1.6px;
+      margin-bottom: 0.75rem;
+      display: inline-block;
     }
 
     .hero h1 {
-      font-size: clamp(1.9rem, 3.8vw, 2.75rem);
-      font-weight: 900;
-      font-style: italic;
-      text-transform: uppercase;
-      line-height: 1.1;
-      margin-bottom: 1rem;
-      letter-spacing: -0.5px;
+      font-size: clamp(1.9rem, 4vw, 2.85rem);
+      line-height: 1.12;
+      margin-bottom: 0.9rem;
+      font-weight: 800;
     }
 
     .hero p {
       color: var(--muted);
       font-size: 0.98rem;
-      margin-bottom: 1.4rem;
-    }
-
-    .telemetry-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.65rem;
       margin-bottom: 1.5rem;
+      max-width: 620px;
     }
 
-    .t-box {
-      background: rgba(255,255,255,0.03);
-      border: 1px solid var(--border);
-      padding: 0.65rem 0.75rem;
-      border-radius: 4px;
-      font-family: var(--mono);
-    }
-
-    .t-box small {
-      display: block;
-      font-size: 0.66rem;
-      color: var(--muted);
-      margin-bottom: 0.15rem;
-    }
-
-    .t-box strong {
-      font-size: 0.92rem;
-      color: var(--text);
-    }
-
-    .btn-row {
+    .btn-group {
       display: flex;
-      gap: 0.75rem;
+      gap: 0.8rem;
       flex-wrap: wrap;
     }
 
@@ -302,7 +437,6 @@
       font-family: var(--mono);
       font-size: 0.8rem;
       font-weight: 700;
-      text-transform: uppercase;
       padding: 0.7rem 1.2rem;
       border-radius: 4px;
       text-decoration: none;
@@ -314,403 +448,636 @@
       gap: 0.45rem;
     }
 
-    .btn-race {
-      background: var(--accent);
-      color: #08090c;
+    .btn-primary {
+      background: var(--cyan);
+      color: #06090f;
     }
 
-    .btn-race:hover {
-      box-shadow: 0 0 20px var(--accent-glow);
-      transform: translateY(-1px);
+    .btn-primary:hover {
+      background: #4ef0ff;
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.35);
     }
 
-    .btn-ghost {
-      background: rgba(255,255,255,0.03);
+    .btn-outline {
+      background: transparent;
       border-color: var(--border);
       color: var(--text);
     }
 
-    .btn-ghost:hover {
-      border-color: var(--accent);
-      color: var(--accent);
+    .btn-outline:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
     }
 
-    /* Widget Interactif : F1 Lights + ERS EE Bench */
-    .cockpit-widget {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 1rem;
-    }
-
-    .gantry {
-      background: #050608;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0.85rem;
-    }
-
-    .lights-row {
+    .hero-stats {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 0.6rem;
-      margin-bottom: 0.75rem;
-    }
-
-    .light-pod {
-      background: #12151c;
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 4px;
-      padding: 0.5rem 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .lamp {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #231416;
-      border: 1px solid rgba(255,255,255,0.08);
-      transition: all 0.06s;
-    }
-
-    .light-pod.lit .lamp {
-      background: #ff1e1e;
-      box-shadow: 0 0 14px #ff1e1e, 0 0 28px rgba(255, 30, 30, 0.6);
-    }
-
-    .light-pod.go .lamp {
-      background: var(--green);
-      box-shadow: 0 0 14px var(--green);
-    }
-
-    .launch-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      grid-template-columns: 1fr 1fr;
       gap: 0.75rem;
-      flex-wrap: wrap;
     }
 
-    .reaction-readout {
-      font-family: var(--mono);
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .reaction-readout b {
-      color: var(--text);
-      font-size: 0.95rem;
-    }
-
-    /* ERS / EE Live Scope */
-    .ers-box {
-      background: #050608;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0.85rem;
-    }
-
-    .ers-head {
-      display: flex;
-      justify-content: space-between;
-      font-family: var(--mono);
-      font-size: 0.7rem;
-      color: var(--ers);
-      margin-bottom: 0.5rem;
-    }
-
-    #ers-canvas {
-      width: 100%;
-      height: 115px;
-      display: block;
-      background: #070a10;
-      border: 1px solid rgba(0, 229, 255, 0.15);
-      border-radius: 4px;
-      margin-bottom: 0.65rem;
-    }
-
-    .ers-controls {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      font-family: var(--mono);
-      font-size: 0.72rem;
-    }
-
-    .ers-controls input[type="range"] {
-      flex: 1;
-      min-width: 110px;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-
-    .regen-btn {
-      font-family: var(--mono);
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 0.35rem 0.65rem;
-      border-radius: 3px;
-      border: 1px solid var(--ers);
-      background: rgba(0, 229, 255, 0.1);
-      color: var(--ers);
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .regen-btn.active {
-      background: var(--ers);
-      color: #050608;
-    }
-
-    /* Titres de section */
-    .sec-title {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-bottom: 1.4rem;
-    }
-
-    .sec-title h2 {
-      font-size: 1.35rem;
-      font-weight: 900;
-      font-style: italic;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      border-left: 4px solid var(--accent);
-      padding-left: 0.7rem;
-    }
-
-    .sec-title span {
-      font-family: var(--mono);
-      font-size: 0.74rem;
-      color: var(--muted);
-    }
-
-    /* Tour de chronométrage WEC / F1 (Projets) */
-    .timing-tower {
-      display: flex;
-      flex-direction: column;
-      gap: 0.85rem;
-    }
-
-    .timing-row {
-      display: grid;
-      grid-template-columns: 58px 140px 1.4fr 1fr 125px;
-      align-items: center;
-      gap: 1rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
+    .mini-stat {
+      background: rgba(0, 229, 255, 0.04);
+      border: 1px solid var(--border-soft);
       border-radius: 5px;
-      padding: 1rem 1.15rem;
-      cursor: pointer;
-      transition: transform 0.18s, border-color 0.18s, background 0.18s;
-    }
-
-    .timing-row:hover {
-      transform: translateX(6px);
-      border-color: var(--accent);
-      background: rgba(24, 28, 38, 0.95);
-    }
-
-    @media (max-width: 860px) {
-      .timing-row {
-        grid-template-columns: 48px 1fr;
-        gap: 0.65rem;
-      }
-      .hide-sm { display: none; }
-    }
-
-    .pos-num {
+      padding: 0.85rem;
       font-family: var(--mono);
-      font-size: 1.25rem;
-      font-weight: 900;
-      font-style: italic;
-      color: var(--text);
     }
 
-    .class-tag {
-      font-family: var(--mono);
-      font-size: 0.68rem;
-      font-weight: 800;
-      padding: 0.25rem 0.5rem;
-      border-radius: 3px;
-      text-align: center;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .cls-hyper { background: rgba(225, 6, 0, 0.18); color: #ff5b57; border: 1px solid rgba(225, 6, 0, 0.45); }
-    .cls-lmp2  { background: rgba(0, 229, 255, 0.14); color: var(--ers); border: 1px solid rgba(0, 229, 255, 0.4); }
-    .cls-gt3   { background: rgba(184, 77, 255, 0.16); color: #d38cff; border: 1px solid rgba(184, 77, 255, 0.4); }
-    .cls-lab   { background: rgba(255, 184, 0, 0.15); color: var(--amber); border: 1px solid rgba(255, 184, 0, 0.4); }
-
-    .proj-main h3 {
-      font-size: 1.05rem;
-      font-weight: 800;
+    .mini-stat small {
+      display: block;
+      font-size: 0.66rem;
+      color: var(--muted);
       margin-bottom: 0.2rem;
     }
 
-    .proj-main p {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .sector-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.35rem;
-    }
-
-    .s-pill {
-      font-family: var(--mono);
-      font-size: 0.68rem;
-      padding: 0.2rem 0.45rem;
-      border-radius: 3px;
-      background: rgba(255,255,255,0.05);
-      border: 1px solid var(--border);
+    .mini-stat strong {
+      font-size: 0.96rem;
       color: var(--text);
     }
 
-    .lap-cta {
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--green);
-      text-align: right;
+    /* =================================================
+       4. CIRCUIT GRAND PRIX + ANIMATION F1 MINIMALISTE
+       ================================================= */
+    .track-card {
+      margin-bottom: 1.5rem;
+      padding: 1.25rem 1.4rem;
     }
 
-    .lap-cta.purple { color: var(--purple); }
-
-    /* Grille Compétences (Car Setup) */
-    .setup-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 1.25rem;
-    }
-
-    .meter {
-      margin-bottom: 0.8rem;
-    }
-    .meter:last-child { margin-bottom: 0; }
-
-    .meter-label {
+    .track-toolbar {
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
       font-family: var(--mono);
-      font-size: 0.78rem;
-      margin-bottom: 0.3rem;
+      font-size: 0.76rem;
     }
 
-    .meter-track {
-      height: 7px;
-      background: rgba(255,255,255,0.06);
-      border-radius: 2px;
+    .track-status {
+      color: var(--emerald);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+
+    .track-controls {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .track-svg-wrap {
+      width: 100%;
+      background: #04070d;
+      border: 1px solid rgba(0, 229, 255, 0.16);
+      border-radius: 6px;
+      padding: 0.5rem;
       overflow: hidden;
     }
 
-    .meter-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--accent), var(--ers));
-    }
-
-    /* Modal Pit Wall Telemetry */
-    #modal-bg {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(5, 6, 8, 0.85);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-    }
-
-    #modal-bg.open { display: flex; }
-
-    .modal-panel {
+    #gp-svg {
       width: 100%;
-      max-width: 680px;
-      background: var(--surface-solid);
-      border: 1px solid var(--accent);
-      border-top: 4px solid var(--accent);
-      border-radius: 6px;
-      padding: 1.5rem;
-      box-shadow: 0 0 40px var(--accent-glow);
+      height: auto;
+      display: block;
     }
 
-    .modal-head {
+    .gp-node { cursor: pointer; }
+    .gp-node circle.outer {
+      fill: #070c16;
+      stroke: var(--muted);
+      stroke-width: 2;
+      transition: all 0.25s;
+    }
+    .gp-node.active circle.outer {
+      stroke: var(--cyan);
+      fill: rgba(0, 229, 255, 0.18);
+    }
+    .gp-node circle.core {
+      fill: var(--muted);
+      transition: fill 0.25s;
+    }
+    .gp-node.active circle.core {
+      fill: var(--red);
+    }
+    .gp-node text.gp-round {
+      font-family: var(--mono);
+      font-size: 11px;
+      fill: var(--cyan);
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .gp-node text.gp-name {
+      font-family: var(--sans);
+      font-size: 13px;
+      fill: var(--text);
+      font-weight: 700;
+    }
+
+    /* Sélecteur rapide des Grands Prix (boutons) */
+    .gp-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.7rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 780px) {
+      .gp-tabs { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .gp-tab {
+      background: var(--panel);
+      border: 1px solid var(--border-soft);
+      border-left: 3px solid var(--muted);
+      border-radius: 5px;
+      padding: 0.8rem 0.9rem;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text);
+      transition: all 0.2s;
+    }
+
+    .gp-tab:hover {
+      border-color: var(--cyan);
+      transform: translateY(-2px);
+    }
+
+    .gp-tab.active {
+      border-color: var(--cyan);
+      border-left-color: var(--red);
+      background: rgba(0, 229, 255, 0.08);
+    }
+
+    .gp-tab small {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--cyan);
+      margin-bottom: 0.2rem;
+    }
+
+    .gp-tab strong {
+      font-size: 0.9rem;
+      display: block;
+    }
+
+    /* Fiche Grand Prix active + Compilation Photos */
+    .gp-dossier {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 1.75rem;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .gp-dossier { grid-template-columns: 1fr; }
+    }
+
+    .gp-badge-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
       font-family: var(--mono);
-      font-size: 0.78rem;
-      color: var(--accent);
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 0.75rem;
+      font-size: 0.74rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .gp-flag {
+      color: #ff5b57;
+      border: 1px solid rgba(225, 6, 0, 0.45);
+      background: rgba(225, 6, 0, 0.12);
+      padding: 0.2rem 0.55rem;
+      border-radius: 3px;
+      font-weight: 700;
+    }
+
+    .gp-dossier h3 {
+      font-size: 1.45rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .gp-desc {
+      color: var(--muted);
+      font-size: 0.95rem;
       margin-bottom: 1rem;
     }
 
-    .close-x {
-      background: none;
-      border: 1px solid var(--border);
-      color: var(--text);
+    .arch-box {
       font-family: var(--mono);
-      padding: 0.25rem 0.6rem;
-      cursor: pointer;
-    }
-
-    .close-x:hover { border-color: var(--accent); color: var(--accent); }
-
-    .schema-block {
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      background: #06080c;
-      border: 1px dashed rgba(0, 229, 255, 0.3);
-      color: var(--ers);
-      padding: 0.9rem;
-      border-radius: 4px;
-      margin: 1rem 0;
+      font-size: 0.76rem;
+      background: #04070d;
+      border: 1px dashed rgba(0, 229, 255, 0.28);
+      color: var(--emerald);
+      padding: 0.85rem;
+      border-radius: 5px;
       white-space: pre-wrap;
       line-height: 1.65;
+      margin-bottom: 1rem;
     }
 
-    .bullet-list {
+    .spec-list {
       list-style: none;
-      margin-bottom: 1.4rem;
+      margin-bottom: 1.15rem;
       font-size: 0.9rem;
       color: var(--muted);
     }
 
-    .bullet-list li {
-      margin-bottom: 0.45rem;
+    .spec-list li {
+      margin-bottom: 0.4rem;
       padding-left: 1rem;
       position: relative;
     }
 
-    .bullet-list li::before {
-      content: "▸";
+    .spec-list li::before {
+      content: "›";
       position: absolute;
       left: 0;
-      color: var(--accent);
+      color: var(--cyan);
+      font-weight: 700;
     }
 
-    /* Barre Pit Wall en bas */
-    .pit-footer {
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .tag {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      background: rgba(0, 229, 255, 0.08);
+      border: 1px solid rgba(0, 229, 255, 0.2);
+      padding: 0.2rem 0.5rem;
+      border-radius: 3px;
+    }
+
+    /* Galerie de preuves / Compilation photos */
+    .gallery-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--cyan);
+      margin-bottom: 0.75rem;
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+
+    .photo-slot {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      background: #05080f;
+      border: 1px solid var(--border-soft);
+      border-radius: 5px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .photo-slot:first-child {
+      grid-column: span 2;
+      aspect-ratio: 16 / 9;
+    }
+
+    .photo-slot:hover {
+      border-color: var(--cyan);
+      transform: translateY(-2px);
+    }
+
+    .photo-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0.85rem;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(0, 229, 255, 0.03),
+        rgba(0, 229, 255, 0.03) 8px,
+        transparent 8px,
+        transparent 16px
+      );
+    }
+
+    .photo-placeholder span {
+      color: var(--cyan);
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .photo-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 0.4rem 0.6rem;
+      background: linear-gradient(transparent, rgba(4, 7, 13, 0.92));
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--text);
+    }
+
+    /* =================================================
+       5. COMPÉTENCES STYLE COCKPIT / VOLANT F1
+       ================================================= */
+    .cockpit-shell {
+      background: linear-gradient(180deg, #101622 0%, #090d15 100%);
+      border: 2px solid rgba(0, 229, 255, 0.28);
+      border-radius: 22px;
+      padding: 1.4rem;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.55), inset 0 0 30px rgba(0, 229, 255, 0.05);
+      position: relative;
+    }
+
+    /* Shift LEDs en haut du volant */
+    .wheel-leds {
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 1.35rem;
+    }
+
+    .w-led {
+      width: 20px;
+      height: 7px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.08);
+      transition: all 0.12s;
+    }
+
+    .w-led.g { background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+    .w-led.r { background: var(--red); box-shadow: 0 0 10px var(--red); }
+    .w-led.p { background: var(--purple); box-shadow: 0 0 12px var(--purple); }
+
+    .cockpit-grid {
+      display: grid;
+      grid-template-columns: 220px 1fr 220px;
+      gap: 1.25rem;
+      align-items: stretch;
+    }
+
+    @media (max-width: 920px) {
+      .cockpit-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Banques latérales (Dials & Switches) */
+    .wheel-bank {
+      background: rgba(5, 8, 14, 0.8);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .bank-title {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      text-align: center;
+      border-bottom: 1px solid var(--border-soft);
+      padding-bottom: 0.45rem;
+    }
+
+    .rotary-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 0.6rem 0.7rem;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+    }
+
+    .rotary-btn:hover {
+      border-color: var(--cyan);
+    }
+
+    .rotary-btn.active {
+      border-color: var(--cyan);
+      background: rgba(0, 229, 255, 0.1);
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.14);
+    }
+
+    .knob {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid var(--muted);
+      background: radial-gradient(circle, #1c2536, #0b1019);
+      position: relative;
+      flex-shrink: 0;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s;
+    }
+
+    .knob::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 50%;
+      width: 3px;
+      height: 9px;
+      background: var(--cyan);
+      transform: translateX(-50%);
+      border-radius: 2px;
+    }
+
+    .rotary-btn.active .knob {
+      border-color: var(--cyan);
+      transform: rotate(135deg);
+    }
+
+    .rotary-btn small {
+      display: block;
+      font-size: 0.62rem;
+      color: var(--muted);
+    }
+
+    /* Écran central OLED MFD */
+    .mfd-screen {
+      background: #03060b;
+      border: 2px solid rgba(0, 229, 255, 0.35);
+      border-radius: 10px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: inset 0 0 28px rgba(0, 229, 255, 0.08);
+    }
+
+    .mfd-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--cyan);
+      border-bottom: 1px solid rgba(0, 229, 255, 0.18);
+      padding-bottom: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    .mfd-mode-pill {
+      background: rgba(225, 6, 0, 0.18);
+      border: 1px solid rgba(225, 6, 0, 0.5);
+      color: #ff6961;
+      padding: 0.12rem 0.5rem;
+      border-radius: 3px;
+      font-weight: 700;
+    }
+
+    .mfd-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .gauge-item {
+      font-family: var(--mono);
+    }
+
+    .gauge-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      margin-bottom: 0.32rem;
+    }
+
+    .gauge-sub {
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    .seg-bar {
+      display: grid;
+      grid-template-columns: repeat(20, 1fr);
+      gap: 3px;
+      height: 10px;
+    }
+
+    .seg {
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 1px;
+    }
+
+    .seg.on { background: var(--cyan); box-shadow: 0 0 6px rgba(0, 229, 255, 0.45); }
+    .seg.on.high { background: var(--emerald); box-shadow: 0 0 6px rgba(0, 214, 125, 0.5); }
+
+    .mfd-footer {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+      border-top: 1px dashed rgba(0, 229, 255, 0.18);
+      padding-top: 0.65rem;
+    }
+
+    /* Indicateurs de droite (Toggles Cockpit) */
+    .toggle-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 0.55rem 0.65rem;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border-soft);
+    }
+
+    .toggle-pill {
+      font-size: 0.64rem;
+      font-weight: 700;
+      padding: 0.15rem 0.45rem;
+      border-radius: 3px;
+      color: var(--emerald);
+      background: rgba(0, 214, 125, 0.12);
+      border: 1px solid rgba(0, 214, 125, 0.35);
+    }
+
+    /* Lightbox photo plein écran */
+    #lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(4, 6, 11, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    #lightbox.open { display: flex; }
+
+    #lightbox img {
+      max-width: min(92vw, 960px);
+      max-height: 76vh;
+      border-radius: 6px;
+      border: 1px solid var(--cyan);
+      box-shadow: 0 0 40px rgba(0, 229, 255, 0.2);
+    }
+
+    #lightbox-cap {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--text);
+      margin-top: 0.9rem;
+      text-align: center;
+    }
+
+    /* Barre télémétrie en bas */
+    .telemetry-bar {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
       z-index: 25;
-      background: rgba(8, 9, 12, 0.95);
+      background: rgba(6, 9, 15, 0.94);
       border-top: 1px solid var(--border);
       padding: 0.45rem 1.25rem;
       font-family: var(--mono);
@@ -722,596 +1089,825 @@
       gap: 0.75rem;
     }
 
-    .pit-footer b { color: var(--text); }
-    .dot-live {
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--green);
-      margin-right: 5px;
-      box-shadow: 0 0 8px var(--green);
-    }
+    .telemetry-bar b { color: var(--cyan); }
   </style>
 </head>
 <body>
-  <div class="carbon-bg"></div>
-  <div class="photo-layer"></div>
 
-  <!-- Barre Pit Wall + Shift Lights -->
+  <div class="photo-bg"></div>
+  <div class="grid-bg"></div>
+
+  <!-- =================================================
+       INTRO : 5 FEUX F1 + BOUTON POWER + LOADING SCREEN
+       ================================================= -->
+  <div id="intro-overlay">
+    <div class="intro-kicker">CLARK HE // #26 EE TELEMETRY OS // POLYTECHNIQUE MTL</div>
+
+    <div class="f1-gantry" id="intro-gantry">
+      <div class="light-pod"><span class="lamp"></span><span class="lamp"></span></div>
+      <div class="light-pod"><span class="lamp"></span><span class="lamp"></span></div>
+      <div class="light-pod"><span class="lamp"></span><span class="lamp"></span></div>
+      <div class="light-pod"><span class="lamp"></span><span class="lamp"></span></div>
+      <div class="light-pod"><span class="lamp"></span><span class="lamp"></span></div>
+    </div>
+
+    <button class="ignition-btn" id="ignition-btn" aria-label="Démarrer la séquence F1">
+      <span class="ignition-icon">⏻</span>
+      <span>IGNITION</span>
+    </button>
+
+    <div class="loader-box" id="loader-box">
+      <div class="loader-meta">
+        <span id="loader-label">WAITING FOR LIGHTS OUT...</span>
+        <span id="loader-pct">0%</span>
+      </div>
+      <div class="loader-track"><div class="loader-fill" id="loader-fill"></div></div>
+      <div class="loader-log" id="loader-log"></div>
+    </div>
+
+    <button class="skip-intro" id="skip-intro">Accès direct →</button>
+  </div>
+
+  <!-- NAVIGATION HUD -->
   <header>
-    <div class="rpm-strip" id="rpm-strip" aria-hidden="true"></div>
-    <div class="nav-bar">
-      <a href="#" class="driver-badge">
-        <span class="car-num">#26</span>
-        <div>
-          <span class="driver-name">Clark He</span>
-          <span class="driver-sub">POLYTECHNIQUE MTL // POWERTRAIN EE</span>
-        </div>
+    <div class="nav-inner">
+      <a href="#" class="brand">
+        <span class="car-tag">#26</span>
+        CLARK HE // EE-F1
       </a>
 
       <ul class="nav-links">
-        <li><a href="#timing">Timing / Projets</a></li>
-        <li><a href="#setup">Car Setup</a></li>
-        <li><a href="#radio">Team Radio</a></li>
+        <li><a href="#calendar">01.GRANDS_PRIX</a></li>
+        <li><a href="#cockpit">02.COCKPIT_SKILLS</a></li>
+        <li><a href="#radio">03.TEAM_RADIO</a></li>
       </ul>
 
-      <div class="mode-dial" role="group" aria-label="Sélecteur de mode">
-        <button class="dial-btn active" data-mode="race">RACE</button>
-        <button class="dial-btn" data-mode="quali">QUALI</button>
-        <button class="dial-btn" data-mode="night">NIGHT STINT</button>
+      <div class="nav-actions">
+        <button class="hud-chip" id="bg-toggle">BG: GRID</button>
+        <button class="hud-chip red" id="replay-intro">⏻ REBOOT</button>
       </div>
     </div>
   </header>
 
   <main>
-    <!-- Hero + Cockpit Interactif -->
+    <!-- HERO -->
     <section class="hero">
-      <div class="hero-grid">
-        <div class="pit-card">
-          <div class="card-kicker">
-            <span>FPM POWERTRAIN // ELECTRICAL ENGINEERING</span>
-            <span style="color: var(--green);">● TRACK CLEAR</span>
-          </div>
-          <h1>Systèmes embarqués, puissance HV & ingénierie de piste.</h1>
+      <div class="hud-panel hero-panel">
+        <div>
+          <span class="hero-kicker">// GÉNIE ÉLECTRIQUE • FORMULE POLYTECHNIQUE MONTRÉAL</span>
+          <h1>Électronique de puissance, systèmes embarqués & ingénierie de piste.</h1>
           <p>
-            Étudiant en génie électrique à Polytechnique Montréal et membre Powertrain de Formule Polytechnique Montréal.
-            Je conçois des systèmes électriques complets — de la gestion haute tension FSAE jusqu'aux microcontrôleurs autonomes.
+            Étudiant en génie électrique à Polytechnique Montréal et membre Powertrain FSAE.
+            Explore mon calendrier de projets comme une saison de Grands Prix — avec schémas d'architecture et preuves photo de chaque prototype.
           </p>
-
-          <div class="telemetry-strip">
-            <div class="t-box">
-              <small>CLASSE</small>
-              <strong>FSAE / EE</strong>
-            </div>
-            <div class="t-box">
-              <small>MEILLEUR DÉPART</small>
-              <strong id="best-rt" style="color: var(--purple);">-- ms</strong>
-            </div>
-            <div class="t-box">
-              <small>BUS SIMULÉ</small>
-              <strong id="bus-v-stat" style="color: var(--ers);">24.0 V</strong>
-            </div>
-          </div>
-
-          <div class="btn-row">
-            <a href="#timing" class="btn btn-race">Ouvrir la télémétrie ↓</a>
-            <a href="https://github.com/clarky-ee-ing" target="_blank" class="btn btn-ghost">GitHub ↗</a>
-            <button class="btn btn-ghost" id="photo-toggle">Photo FPM : OFF</button>
+          <div class="btn-group">
+            <a href="#calendar" class="btn btn-primary">Explorer le calendrier GP ↓</a>
+            <a href="https://github.com/clarky-ee-ing" target="_blank" class="btn btn-outline">GitHub ↗</a>
           </div>
         </div>
 
-        <!-- Cockpit : Jeu F1 Start + Banc ERS EE -->
-        <div class="pit-card cockpit-widget">
-          <!-- 1. Jeu de départ F1 -->
-          <div class="gantry">
-            <div class="card-kicker" style="margin-bottom: 0.5rem;">
-              <span>F1 LAUNCH CONTROL // REACTION TEST</span>
-              <span id="launch-badge" style="color: var(--amber);">READY</span>
-            </div>
-            <div class="lights-row" id="lights-row">
-              <div class="light-pod"><span class="lamp"></span><span class="lamp"></span></div>
-              <div class="light-pod"><span class="lamp"></span><span class="lamp"></span></div>
-              <div class="light-pod"><span class="lamp"></span><span class="lamp"></span></div>
-              <div class="light-pod"><span class="lamp"></span><span class="lamp"></span></div>
-              <div class="light-pod"><span class="lamp"></span><span class="lamp"></span></div>
-            </div>
-            <div class="launch-bar">
-              <button class="btn btn-race" id="launch-btn" style="padding: 0.5rem 1rem;">START LIGHTS</button>
-              <div class="reaction-readout" id="rt-msg">Clique sur <b>START</b> puis réagis à l'extinction.</div>
-            </div>
+        <div class="hero-stats">
+          <div class="mini-stat">
+            <small>ÉCURIE</small>
+            <strong>FPM POWERTRAIN</strong>
           </div>
-
-          <!-- 2. Banc de télémétrie ERS / Voltage Sag -->
-          <div class="ers-box">
-            <div class="ers-head">
-              <span>ERS / POWER BUS TELEMETRY</span>
-              <span id="ers-readout">LOAD: 35% | 23.6V | 14.0A</span>
-            </div>
-            <canvas id="ers-canvas"></canvas>
-            <div class="ers-controls">
-              <label for="throttle">THROTTLE</label>
-              <input type="range" id="throttle" min="0" max="100" value="35">
-              <button class="regen-btn" id="regen-btn">⚡ REGEN</button>
-            </div>
+          <div class="mini-stat">
+            <small>DISCIPLINE</small>
+            <strong>GÉNIE ÉLECTRIQUE</strong>
+          </div>
+          <div class="mini-stat">
+            <small>GP COMPLÉTÉS</small>
+            <strong style="color: var(--cyan);">04 ROUNDS</strong>
+          </div>
+          <div class="mini-stat">
+            <small>STATUT TELEMETRY</small>
+            <strong style="color: var(--emerald);">● NOMINAL</strong>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Tour de chronométrage : Projets -->
-    <section id="timing">
-      <div class="sec-title">
-        <h2>Live Timing // Projets d'Ingénierie</h2>
-        <span>CLIQUE SUR UNE VOITURE POUR INSPECTER LA TÉLÉMÉTRIE</span>
+    <!-- =================================================
+         01. GRANDS PRIX (PROJETS) + ANIMATION F1 MINIMALISTE
+         ================================================= -->
+    <section id="calendar">
+      <div class="sec-head">
+        <h2>01 // CALENDRIER DES GRANDS PRIX (PROJETS)</h2>
+        <span>CLIQUE SUR UN GRAND PRIX POUR FAIRE ROULER LA F1 VERS LE PROJET</span>
       </div>
 
-      <div class="timing-tower">
-        <article class="timing-row" data-id="fsae">
-          <div class="pos-num">P1</div>
-          <div class="class-tag cls-hyper">HYPERCAR // HV</div>
-          <div class="proj-main">
-            <h3>Préchauffage Batterie FSAE (Formule Polytechnique)</h3>
-            <p>Architecture puissance 120V AC / commande 24V DC, contrôle thermique Arduino et CAO SolidWorks.</p>
+      <!-- Circuit minimaliste avec voiture F1 animée -->
+      <div class="hud-panel track-card">
+        <div class="track-toolbar">
+          <div class="track-status">
+            <span class="live-dot"></span>
+            <span id="track-telemetry">DESTINATION : ROUND 01 // PREHEATER GP</span>
           </div>
-          <div class="sector-pills hide-sm">
-            <span class="s-pill">120V AC / 24V DC</span>
-            <span class="s-pill">Arduino C++</span>
-            <span class="s-pill">SolidWorks</span>
-          </div>
-          <div class="lap-cta purple">TELEMETRY ↗</div>
-        </article>
-
-        <article class="timing-row" data-id="solar">
-          <div class="pos-num">P2</div>
-          <div class="class-tag cls-lmp2">LMP2 // POWER</div>
-          <div class="proj-main">
-            <h3>Micro-réseau Solaire Intelligent</h3>
-            <p>Arduino UNO R4 Minima sur perfboard : ADC 14-bit lissé, hystérésis, timers millis et affichage 74LS247.</p>
-          </div>
-          <div class="sector-pills hide-sm">
-            <span class="s-pill">Arduino R4</span>
-            <span class="s-pill">ADC 14-bit</span>
-            <span class="s-pill">74LS247</span>
-          </div>
-          <div class="lap-cta">TELEMETRY ↗</div>
-        </article>
-
-        <article class="timing-row" data-id="esp32">
-          <div class="pos-num">P3</div>
-          <div class="class-tag cls-gt3">GT3 // EMBEDDED</div>
-          <div class="proj-main">
-            <h3>Contrôleur d'Humidité Autonome ESP32</h3>
-            <p>Régulation fermée pour volants de badminton : ESP32-C3, capteur SHT30, MOSFET canal N et piézo 108 kHz.</p>
-          </div>
-          <div class="sector-pills hide-sm">
-            <span class="s-pill">ESP32-C3</span>
-            <span class="s-pill">MOSFET IRLZ44N</span>
-            <span class="s-pill">Boost 5V</span>
-          </div>
-          <div class="lap-cta">TELEMETRY ↗</div>
-        </article>
-
-        <article class="timing-row" data-id="lab">
-          <div class="pos-num">P4</div>
-          <div class="class-tag cls-lab">GARAGE // LAB</div>
-          <div class="proj-main">
-            <h3>Diagnostic Matériel & Analyse de Pannes (Bench Lab)</h3>
-            <p>Tests sous charge au multimètre, analyse de voltage sag sur packs NiMH, continuité et soudure de précision.</p>
-          </div>
-          <div class="sector-pills hide-sm">
-            <span class="s-pill">Multimètre DC/Ω</span>
-            <span class="s-pill">Voltage Sag</span>
-            <span class="s-pill">Soudure</span>
-          </div>
-          <div class="lap-cta">TELEMETRY ↗</div>
-        </article>
-      </div>
-    </section>
-
-    <!-- Compétences (Car Setup) -->
-    <section id="setup">
-      <div class="sec-title">
-        <h2>Car Setup // Compétences Techniques</h2>
-        <span>SPEC SHEET 2026</span>
-      </div>
-
-      <div class="setup-grid">
-        <div class="pit-card">
-          <div class="card-kicker"><span>ECU & FIRMWARE</span><span>01</span></div>
-          <div class="meter">
-            <div class="meter-label"><span>C++ Embarqué</span><span>90%</span></div>
-            <div class="meter-track"><div class="meter-fill" style="width:90%"></div></div>
-          </div>
-          <div class="meter">
-            <div class="meter-label"><span>Arduino / ESP32-C3</span><span>88%</span></div>
-            <div class="meter-track"><div class="meter-fill" style="width:88%"></div></div>
-          </div>
-          <div class="meter">
-            <div class="meter-label"><span>Git / VS Code / Wokwi</span><span>85%</span></div>
-            <div class="meter-track"><div class="meter-fill" style="width:85%"></div></div>
+          <div class="track-controls">
+            <button class="hud-chip" id="prev-gp">← PREV GP</button>
+            <button class="hud-chip" id="next-gp">NEXT GP →</button>
+            <button class="hud-chip red" id="tour-gp">▶ AUTO TOUR</button>
           </div>
         </div>
 
-        <div class="pit-card">
-          <div class="card-kicker"><span>POWERTRAIN & HARDWARE</span><span>02</span></div>
-          <div class="meter">
-            <div class="meter-label"><span>Schémas (Draw.io) & Prototypage</span><span>88%</span></div>
-            <div class="meter-track"><div class="meter-fill" style="width:88%"></div></div>
+        <div class="track-svg-wrap">
+          <svg id="gp-svg" viewBox="0 0 1000 250" role="img" aria-label="Circuit minimaliste reliant les projets">
+            <defs>
+              <filter id="cyan-glow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="3.5" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+
+            <!-- Ligne de piste de base -->
+            <path id="gp-track-base"
+              d="M 75,180 C 160,180 185,68 305,68 C 425,68 445,185 565,185 C 685,185 710,72 825,72 C 885,72 910,125 935,148"
+              fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="10" stroke-linecap="round" />
+
+            <!-- Ligne centrale pointillée -->
+            <path id="gp-track"
+              d="M 75,180 C 160,180 185,68 305,68 C 425,68 445,185 565,185 C 685,185 710,72 825,72 C 885,72 910,125 935,148"
+              fill="none" stroke="rgba(0,229,255,0.28)" stroke-width="2" stroke-dasharray="6 8" />
+
+            <!-- Traînée active lumineuse parcourue par la F1 -->
+            <path id="gp-track-progress"
+              d="M 75,180 C 160,180 185,68 305,68 C 425,68 445,185 565,185 C 685,185 710,72 825,72 C 885,72 910,125 935,148"
+              fill="none" stroke="#00e5ff" stroke-width="3.2" stroke-linecap="round" filter="url(#cyan-glow)" />
+
+            <!-- Conteneur des marqueurs GP (généré en JS exactement sur le tracé) -->
+            <g id="gp-nodes-layer"></g>
+
+            <!-- Voiture F1 minimaliste vue de dessus (orientée axe +X) -->
+            <g id="f1-car" filter="url(#cyan-glow)">
+              <!-- Traînée ERS -->
+              <line x1="-28" y1="0" x2="-15" y2="0" stroke="#00e5ff" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+              <!-- Roues arrière -->
+              <rect x="-15" y="-10" width="7" height="4" rx="1.5" fill="#94a3b8"/>
+              <rect x="-15" y="6" width="7" height="4" rx="1.5" fill="#94a3b8"/>
+              <!-- Roues avant -->
+              <rect x="7" y="-9.5" width="6.5" height="3.5" rx="1.5" fill="#94a3b8"/>
+              <rect x="7" y="6" width="6.5" height="3.5" rx="1.5" fill="#94a3b8"/>
+              <!-- Aileron arrière -->
+              <rect x="-18" y="-8.5" width="3.5" height="17" rx="1" fill="#e10600"/>
+              <!-- Châssis / Sidepods -->
+              <path d="M -14,-5 L 3,-6 L 14,-2.2 L 19,0 L 14,2.2 L 3,6 L -14,5 Z" fill="#f8fafc"/>
+              <!-- Bande racing rouge -->
+              <path d="M -12,-1.8 L 15,-0.9 L 15,0.9 L -12,1.8 Z" fill="#e10600"/>
+              <!-- Cockpit / Halo -->
+              <ellipse cx="-1" cy="0" rx="4.2" ry="2.2" fill="#06090f" stroke="#00e5ff" stroke-width="1"/>
+              <!-- Aileron avant -->
+              <path d="M 16,-9 L 20,-7.5 L 20,7.5 L 16,9 L 17.5,0 Z" fill="#00e5ff"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Boutons rapides par Grand Prix -->
+      <div class="gp-tabs" id="gp-tabs"></div>
+
+      <!-- Dossier détaillé du Grand Prix sélectionné + Compilation Photos -->
+      <div class="hud-panel gp-dossier" id="gp-dossier">
+        <div>
+          <div class="gp-badge-row">
+            <span class="gp-flag" id="gp-round-badge">ROUND 01 // GP PREHEATER</span>
+            <span style="color: var(--emerald);" id="gp-circuit-loc">MONTRÉAL // FSAE HV</span>
           </div>
-          <div class="meter">
-            <div class="meter-label"><span>Soudure & Diagnostics Multimètre</span><span>92%</span></div>
-            <div class="meter-track"><div class="meter-fill" style="width:92%"></div></div>
-          </div>
-          <div class="meter">
-            <div class="meter-label"><span>MOSFET / Boost / Capteurs I2C</span><span>86%</span></div>
-            <div class="meter-track"><div class="meter-fill" style="width:86%"></div></div>
+          <h3 id="gp-title"></h3>
+          <p class="gp-desc" id="gp-desc"></p>
+          <div class="arch-box" id="gp-arch"></div>
+          <ul class="spec-list" id="gp-specs"></ul>
+          <div class="tags" id="gp-tags"></div>
+          <div class="btn-group">
+            <a id="gp-repo-link" href="https://github.com/clarky-ee-ing" target="_blank" class="btn btn-primary">Voir le dépôt GitHub ↗</a>
           </div>
         </div>
 
-        <div class="pit-card">
-          <div class="card-kicker"><span>CHÂSSIS & SÉCURITÉ HV</span><span>03</span></div>
-          <div class="meter">
-            <div class="meter-label"><span>SolidWorks & PDM</span><span>84%</span></div>
-            <div class="meter-track"><div class="meter-fill" style="width:84%"></div></div>
+        <!-- Galerie / Compilation de preuves photos -->
+        <div>
+          <div class="gallery-head">
+            <span>BUILD PROOF // PHOTO COMPILATION</span>
+            <span id="photo-count">3 SLOTS</span>
           </div>
-          <div class="meter">
-            <div class="meter-label"><span>Sécurité Haute Tension FSAE</span><span>87%</span></div>
-            <div class="meter-track"><div class="meter-fill" style="width:87%"></div></div>
-          </div>
-          <div class="meter">
-            <div class="meter-label"><span>Intégration Électromécanique</span><span>83%</span></div>
-            <div class="meter-track"><div class="meter-fill" style="width:83%"></div></div>
-          </div>
+          <div class="photo-grid" id="gp-photos"></div>
         </div>
       </div>
     </section>
 
-    <!-- Contact (Team Radio) -->
+    <!-- =================================================
+         02. COMPÉTENCES : STYLE COCKPIT / VOLANT F1
+         ================================================= -->
+    <section id="cockpit">
+      <div class="sec-head">
+        <h2>02 // COCKPIT MFD (COMPÉTENCES)</h2>
+        <span>TOURNE UN CADRAN DU VOLANT POUR CHANGER LE SOUS-SYSTÈME AFFICHÉ</span>
+      </div>
+
+      <div class="cockpit-shell">
+        <!-- Barre de Shift LEDs en haut du volant -->
+        <div class="wheel-leds" id="wheel-leds" aria-hidden="true"></div>
+
+        <div class="cockpit-grid">
+          <!-- Banque Gauche : Cadrans rotatifs -->
+          <div class="wheel-bank">
+            <div class="bank-title">ROTARY DIALS // SELECT</div>
+            <button class="rotary-btn active" data-dial="ecu">
+              <span class="knob"></span>
+              <div><strong>ECU & CODE</strong><small>C++ / ESP32 / R4</small></div>
+            </button>
+            <button class="rotary-btn" data-dial="hw">
+              <span class="knob"></span>
+              <div><strong>HARDWARE & LAB</strong><small>Soudure / Bench</small></div>
+            </button>
+            <button class="rotary-btn" data-dial="hv">
+              <span class="knob"></span>
+              <div><strong>HV & CAD</strong><small>FSAE / SolidWorks</small></div>
+            </button>
+            <button class="rotary-btn" data-dial="all">
+              <span class="knob"></span>
+              <div><strong>ALL SYSTEMS</strong><small>Vue globale</small></div>
+            </button>
+          </div>
+
+          <!-- Écran Central OLED MFD -->
+          <div class="mfd-screen">
+            <div class="mfd-top">
+              <span id="mfd-channel">MFD CH-01 // ECU & FIRMWARE</span>
+              <span class="mfd-mode-pill" id="mfd-badge">MAP 1</span>
+            </div>
+
+            <div class="mfd-bars" id="mfd-bars"></div>
+
+            <div class="mfd-footer">
+              <span id="mfd-tools">TOOLS: VS Code • Git • Wokwi • Draw.io</span>
+              <span style="color: var(--emerald);">DIAG: NO FAULTS</span>
+            </div>
+          </div>
+
+          <!-- Banque Droite : Statuts Cockpit -->
+          <div class="wheel-bank">
+            <div class="bank-title">COCKPIT SWITCHES</div>
+            <div class="toggle-item"><span>HV SAFETY</span><span class="toggle-pill">ARMED</span></div>
+            <div class="toggle-item"><span>MULTIMÈTRE</span><span class="toggle-pill">CAL OK</span></div>
+            <div class="toggle-item"><span>SOLDERING</span><span class="toggle-pill">350°C</span></div>
+            <div class="toggle-item"><span>SOLIDWORKS</span><span class="toggle-pill">PDM ON</span></div>
+            <div class="toggle-item"><span>BILINGUE</span><span class="toggle-pill">FR / EN</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================
+         03. CONTACT / TEAM RADIO
+         ================================================= -->
     <section id="radio">
-      <div class="pit-card">
-        <div class="card-kicker">
-          <span>TEAM RADIO // BOX BOX</span>
-          <span style="color: var(--green);">CHANNEL OPEN</span>
+      <div class="hud-panel">
+        <div class="sec-head" style="margin-bottom: 0.9rem;">
+          <h2>03 // TEAM RADIO (CONTACT)</h2>
+          <span style="color: var(--emerald);">OUVERT AUX STAGES & PROJETS</span>
         </div>
-        <h2 style="font-style: italic; text-transform: uppercase; margin-bottom: 0.6rem;">Discutons de votre prochain projet ou stage.</h2>
         <p style="color: var(--muted); max-width: 640px; margin-bottom: 1.4rem;">
-          Disponible pour des stages en génie électrique, systèmes embarqués, électronique de puissance, motorsport ou aérospatiale.
+          Intéressé par un stage en génie électrique, systèmes embarqués, électronique de puissance, motorsport ou aérospatiale ?
         </p>
-        <div class="btn-row">
-          <button class="btn btn-race" id="copy-mail">Copier : clark.he@polymtl.ca</button>
-          <a href="https://github.com/clarky-ee-ing" target="_blank" class="btn btn-ghost">GitHub ↗</a>
-          <a href="https://linkedin.com" target="_blank" class="btn btn-ghost">LinkedIn ↗</a>
+        <div class="btn-group">
+          <button class="btn btn-primary" id="copy-email">Copier : clark.he@polymtl.ca</button>
+          <a href="https://github.com/clarky-ee-ing" target="_blank" class="btn btn-outline">GitHub ↗</a>
+          <a href="https://linkedin.com" target="_blank" class="btn btn-outline">LinkedIn ↗</a>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Modal Télémétrie Projet -->
-  <div id="modal-bg">
-    <div class="modal-panel">
-      <div class="modal-head">
-        <span id="m-code">P1 // TELEMETRY SHEET</span>
-        <button class="close-x" id="m-close">CLOSE [ESC]</button>
-      </div>
-      <h3 id="m-title" style="font-size: 1.3rem; font-style: italic; text-transform: uppercase;"></h3>
-      <div class="schema-block" id="m-schema"></div>
-      <ul class="bullet-list" id="m-specs"></ul>
-      <div class="btn-row">
-        <a href="https://github.com/clarky-ee-ing" target="_blank" class="btn btn-race">Voir le dépôt GitHub ↗</a>
-      </div>
-    </div>
+  <!-- Lightbox pour agrandir les photos preuves -->
+  <div id="lightbox">
+    <img id="lightbox-img" src="" alt="Preuve photo du projet">
+    <div id="lightbox-cap"></div>
+    <button class="hud-chip" id="close-lightbox" style="margin-top: 1rem;">FERMER [ESC]</button>
   </div>
 
-  <!-- Barre Pit Wall fixe -->
-  <footer class="pit-footer">
-    <span><span class="dot-live"></span>PIT WALL: <b>MONTREAL, QC</b></span>
-    <span>MODE: <b id="mode-out">RACE</b> | ERS SOC: <b id="soc-out">88%</b></span>
-    <span>SESSION TIME: <b id="clock">--:--:--</b></span>
+  <!-- Barre Télémétrie Fixe -->
+  <footer class="telemetry-bar">
+    <span>DRIVER: <b>CLARK HE (#26)</b></span>
+    <span>ACTIVE GP: <b id="foot-gp">R01 PREHEATER GP</b></span>
+    <span>LOCAL TIME: <b id="foot-clock">--:--:--</b></span>
   </footer>
 
   <script>
-    // === 1. BARRE DE LEDs RPM ===
-    const rpmStrip = document.getElementById("rpm-strip");
-    const LED_COUNT = 15;
-    const leds = [];
-    for (let i = 0; i < LED_COUNT; i++) {
-      const el = document.createElement("div");
-      el.className = "rpm-led";
-      rpmStrip.appendChild(el);
-      leds.push(el);
+    /* =====================================================================
+       DONNÉES DES GRANDS PRIX (PROJETS)
+       >>> AJOUTE TES LIENS PHOTOS ICI (fichiers dans ton repo ex: "images/photo1.jpg" ou URLs https://...) <<<
+       ===================================================================== */
+    const GP_PROJECTS = [
+      {
+        round: "ROUND 01",
+        gpName: "Preheater GP",
+        location: "FPM MONTRÉAL // HV POWERTRAIN",
+        trackStop: 0.04,
+        labelOffset: { dx: 12, dy: -28 },
+        title: "GP 01 — Système de Préchauffage Batterie FSAE",
+        desc: "Conception électrique, thermique et intégration CAO d'un système de préchauffage 120V AC avec étage de commande 24V DC pour le pack batterie de Formule Polytechnique Montréal.",
+        arch: "[ 120V AC Mains ] ──► [ Relais & Sécurité ] ──► [ Élément Chauffant ]\n[ Bus 24V DC ]    ──► [ Arduino C++ ]       ◄── [ Capteurs Thermiques ]",
+        specs: [
+          "Isolation claire entre le circuit de puissance 120V AC et la commande 24V DC.",
+          "Modélisation 3D complète sous SolidWorks et gestion de révisions PDM.",
+          "Respect des règles de sécurité haute tension FSAE (EMMEM)."
+        ],
+        tags: ["120V AC / 24V DC", "Arduino C++", "SolidWorks", "FSAE HV"],
+        repo: "https://github.com/clarky-ee-ing",
+        photos: [
+          { url: "fpm sponsor.jpeg", caption: "Formule Polytechnique Montréal — Équipe & véhicule FSAE" },
+          { url: "", caption: "Ajoute ton lien : Schéma électrique 120V AC / 24V DC" },
+          { url: "", caption: "Ajoute ton lien : Rendu CAD SolidWorks / Prototype" }
+        ]
+      },
+      {
+        round: "ROUND 02",
+        gpName: "Solar Grid GP",
+        location: "POLYTECHNIQUE // POWER LAB",
+        trackStop: 0.34,
+        labelOffset: { dx: 0, dy: -26 },
+        title: "GP 02 — Micro-réseau Solaire Intelligent",
+        desc: "Prototype soudé sur perfboard autour d'un Arduino UNO R4 Minima gérant l'acquisition solaire 14-bit, la commutation à hystérésis et l'affichage numérique matériel.",
+        arch: "[ Panneau Solaire ] ──► [ ADC 14-bit Lissé ] ──► [ Arduino UNO R4 ] ──► [ 74LS247 / 7-Seg ]",
+        specs: [
+          "Filtrage logiciel (moyenne glissante) sur convertisseur ADC 14-bit.",
+          "Logique de commutation à hystérésis et timers non bloquants (millis).",
+          "Assemblage final soudé sur perfboard avec décodeur BCD 74LS247."
+        ],
+        tags: ["Arduino UNO R4", "ADC 14-bit", "74LS247", "Soudure Perfboard"],
+        repo: "https://github.com/clarky-ee-ing",
+        photos: [
+          { url: "", caption: "Ajoute ton lien : Perfboard soudé & affichage 7 segments" },
+          { url: "", caption: "Ajoute ton lien : Test du micro-réseau au laboratoire" },
+          { url: "", caption: "Ajoute ton lien : Schéma du circuit de commande" }
+        ]
+      },
+      {
+        round: "ROUND 03",
+        gpName: "ESP32 Mist GP",
+        location: "PERSONAL BUILD // EMBEDDED",
+        trackStop: 0.65,
+        labelOffset: { dx: 0, dy: 34 },
+        title: "GP 03 — Contrôleur d'Humidité Autonome ESP32",
+        desc: "Système embarqué sur batterie Li-Ion maintenant l'humidité idéale pour volants de badminton grâce à un capteur I2C SHT30 et un brumisateur ultrasonique 108 kHz.",
+        arch: "[ Li-Ion 18650 + TP4056 ] ─┬─► [ LDO 3.3V (ME6211) → ESP32-C3 + SHT30 I2C ]\n                           └─► [ Boost 5V (MT3608) → MOSFET IRLZ44N → Piézo 108 kHz ]",
+        specs: [
+          "Commutation low-side Logic-Level 3.3V (220 Ω série, 10 kΩ pull-down) et diode Schottky 1N5819.",
+          "Découplage 470 µF + 100 nF sur rail 5V et détection de réservoir vide par tiges inox.",
+          "Cloisonnement zone sèche / zone humide et gestion basse consommation Deep Sleep."
+        ],
+        tags: ["ESP32-C3", "MOSFET IRLZ44N", "SHT30 I2C", "Boost MT3608"],
+        repo: "https://github.com/clarky-ee-ing",
+        photos: [
+          { url: "", caption: "Ajoute ton lien : Schéma électrique Draw.io (4 zones)" },
+          { url: "", caption: "Ajoute ton lien : Prototype sur breadboard (ESP32 + SHT30)" },
+          { url: "", caption: "Ajoute ton lien : Test du disque piézo 108 kHz" }
+        ]
+      },
+      {
+        round: "ROUND 04",
+        gpName: "Bench Lab GP",
+        location: "GARAGE // DIAGNOSTICS",
+        trackStop: 0.94,
+        labelOffset: { dx: -52, dy: -26 },
+        title: "GP 04 — Diagnostic Matériel & Analyse de Pannes",
+        desc: "Méthodologie d'investigation au multimètre (UNI-T UT33C / A830L) : détection de voltage sag sous charge sur packs NiMH 2.4V, tests de continuité et réparation au fer à souder.",
+        arch: "[ Pack NiMH 2.4V ] ──► [ Mesure Repos vs Charge (20V DC) ] ──► [ Isolation Défaut & Soudure ]",
+        specs: [
+          "Identification de résistance interne élevée (chute 2.6V → <1.5V sous charge moteur).",
+          "Vérification de diodes anti-retour, interrupteurs oxydés et nettoyage PCB à l'isopropylique.",
+          "Dessoudage / remplacement de cellules à languettes (solder tabs) et étanchéification."
+        ],
+        tags: ["Multimètre DC/Ω", "Voltage Sag", "Soudure", "Troubleshooting"],
+        repo: "https://github.com/clarky-ee-ing",
+        photos: [
+          { url: "", caption: "Ajoute ton lien : Démontage & diagnostic au multimètre" },
+          { url: "", caption: "Ajoute ton lien : Mesure de tension sous charge" },
+          { url: "", caption: "Ajoute ton lien : Remise en état / soudure" }
+        ]
+      }
+    ];
+
+    /* =====================================================================
+       1. SÉQUENCE INTRO : 5 FEUX F1 + LOADING SCREEN
+       ===================================================================== */
+    const introOverlay = document.getElementById("intro-overlay");
+    const ignitionBtn = document.getElementById("ignition-btn");
+    const skipIntroBtn = document.getElementById("skip-intro");
+    const replayIntroBtn = document.getElementById("replay-intro");
+    const introPods = Array.from(document.querySelectorAll("#intro-gantry .light-pod"));
+    const loaderBox = document.getElementById("loader-box");
+    const loaderLabel = document.getElementById("loader-label");
+    const loaderPct = document.getElementById("loader-pct");
+    const loaderFill = document.getElementById("loader-fill");
+    const loaderLog = document.getElementById("loader-log");
+
+    let introTimers = [];
+
+    function clearIntroTimers() {
+      introTimers.forEach(t => clearTimeout(t));
+      introTimers = [];
     }
 
-    function setRpmLeds(percent) {
-      const litCount = Math.round((percent / 100) * LED_COUNT);
-      leds.forEach((led, idx) => {
-        led.className = "rpm-led";
-        if (idx < litCount) {
-          if (idx < 5) led.classList.add("on-green");
-          else if (idx < 10) led.classList.add("on-red");
-          else led.classList.add("on-purple");
-        }
+    function resetIntroUI() {
+      clearIntroTimers();
+      introPods.forEach(p => p.classList.remove("red", "green"));
+      ignitionBtn.disabled = false;
+      loaderBox.classList.remove("active");
+      loaderFill.style.width = "0%";
+      loaderPct.textContent = "0%";
+      loaderLabel.textContent = "WAITING FOR LIGHTS OUT...";
+      loaderLog.textContent = "";
+    }
+
+    function startF1Intro() {
+      resetIntroUI();
+      ignitionBtn.disabled = true;
+      loaderBox.classList.add("active");
+      loaderLog.textContent = "> ARMING 5-LIGHT START GANTRY...";
+
+      // Allumage des 5 feux rouges un par un
+      introPods.forEach((pod, idx) => {
+        introTimers.push(setTimeout(() => {
+          pod.classList.add("red");
+          loaderLabel.textContent = `LIGHTS ${idx + 1} / 5 ARMED`;
+        }, (idx + 1) * 320));
       });
-    }
 
-    // === 2. SÉLECTEUR DE MODE VOLANT (RACE / QUALI / NIGHT STINT) ===
-    const dialBtns = document.querySelectorAll(".dial-btn");
-    const modeOut = document.getElementById("mode-out");
-    const photoToggle = document.getElementById("photo-toggle");
-
-    dialBtns.forEach(btn => {
-      btn.addEventListener("click", () => {
-        dialBtns.forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        const mode = btn.dataset.mode;
-        document.body.classList.remove("mode-quali", "mode-night");
-        if (mode === "quali") document.body.classList.add("mode-quali");
-        if (mode === "night") document.body.classList.add("mode-night");
-        modeOut.textContent = mode === "night" ? "NIGHT STINT" : mode.toUpperCase();
-        photoToggle.textContent = (mode === "night" || document.body.classList.contains("photo-on"))
-          ? "Photo FPM : ON" : "Photo FPM : OFF";
-      });
-    });
-
-    photoToggle.addEventListener("click", () => {
-      const on = document.body.classList.toggle("photo-on");
-      photoToggle.textContent = on ? "Photo FPM : ON" : "Photo FPM : OFF";
-    });
-
-    // === 3. MINI-JEU F1 LAUNCH CONTROL ===
-    const pods = Array.from(document.querySelectorAll(".light-pod"));
-    const launchBtn = document.getElementById("launch-btn");
-    const launchBadge = document.getElementById("launch-badge");
-    const rtMsg = document.getElementById("rt-msg");
-    const bestRtEl = document.getElementById("best-rt");
-
-    let gameState = "idle"; // idle | lighting | waiting | go
-    let timers = [];
-    let goTimestamp = 0;
-    let bestRt = Infinity;
-
-    function clearAllTimers() {
-      timers.forEach(id => clearTimeout(id));
-      timers = [];
-    }
-
-    function resetPods() {
-      pods.forEach(p => p.classList.remove("lit", "go"));
-    }
-
-    launchBtn.addEventListener("click", () => {
-      if (gameState === "idle") {
-        // Démarrer la séquence des 5 feux
-        gameState = "lighting";
-        resetPods();
-        launchBtn.textContent = "REACT !";
-        launchBadge.textContent = "HOLD CLUTCH...";
-        launchBadge.style.color = "var(--amber)";
-        rtMsg.innerHTML = "Attends que <b>TOUS LES FEUX</b> s'éteignent...";
-
-        pods.forEach((pod, idx) => {
-          timers.push(setTimeout(() => {
-            pod.classList.add("lit");
-            setRpmLeds((idx + 1) * 18);
-          }, (idx + 1) * 600));
+      // LIGHTS OUT + barre de chargement rapide
+      introTimers.push(setTimeout(() => {
+        introPods.forEach(p => {
+          p.classList.remove("red");
+          p.classList.add("green");
         });
+        loaderLabel.textContent = "LIGHTS OUT // BOOTING TELEMETRY...";
 
-        timers.push(setTimeout(() => {
-          gameState = "waiting";
-          const randomHold = 700 + Math.random() * 1900;
-          timers.push(setTimeout(() => {
-            resetPods();
-            gameState = "go";
-            goTimestamp = performance.now();
-            launchBadge.textContent = "LIGHTS OUT !";
-            launchBadge.style.color = "var(--green)";
-            rtMsg.innerHTML = "<b style='color:var(--green)'>GO ! GO ! GO !</b>";
-            setRpmLeds(100);
-          }, randomHold));
-        }, 3050));
+        const steps = [
+          { pct: 28, msg: "> SYNCING FSAE POWERTRAIN TELEMETRY..." },
+          { pct: 62, msg: "> LOADING GRAND PRIX PROJECT CIRCUIT..." },
+          { pct: 88, msg: "> CALIBRATING COCKPIT MFD SKILLS..." },
+          { pct: 100, msg: "> TRACK CLEAR // WELCOME." }
+        ];
 
-      } else if (gameState === "lighting" || gameState === "waiting") {
-        // Faux départ
-        clearAllTimers();
-        resetPods();
-        gameState = "idle";
-        launchBtn.textContent = "RETRY";
-        launchBadge.textContent = "JUMP START (+5s)";
-        launchBadge.style.color = "#ff2a2a";
-        rtMsg.innerHTML = "<b style='color:#ff2a2a'>FAUX DÉPART !</b> Attends l'extinction.";
-        setRpmLeds(0);
+        steps.forEach((st, i) => {
+          introTimers.push(setTimeout(() => {
+            loaderFill.style.width = st.pct + "%";
+            loaderPct.textContent = st.pct + "%";
+            loaderLog.textContent = st.msg;
+            if (st.pct === 100) {
+              introTimers.push(setTimeout(() => {
+                introOverlay.classList.add("hidden");
+                driveCarToGP(0, true);
+              }, 260));
+            }
+          }, i * 210));
+        });
+      }, 2000));
+    }
 
-      } else if (gameState === "go") {
-        // Mesure du temps de réaction
-        const rt = Math.round(performance.now() - goTimestamp);
-        gameState = "idle";
-        launchBtn.textContent = "START LIGHTS";
-        pods.forEach(p => p.classList.add("go"));
+    ignitionBtn.addEventListener("click", startF1Intro);
+    skipIntroBtn.addEventListener("click", () => {
+      clearIntroTimers();
+      introOverlay.classList.add("hidden");
+    });
+    replayIntroBtn.addEventListener("click", () => {
+      resetIntroUI();
+      introOverlay.classList.remove("hidden");
+    });
 
-        if (rt < bestRt) {
-          bestRt = rt;
-          bestRtEl.textContent = `${bestRt} ms`;
+    // Toggle photo arrière-plan FPM
+    const bgToggle = document.getElementById("bg-toggle");
+    bgToggle.addEventListener("click", () => {
+      const on = document.body.classList.toggle("show-bg-photo");
+      bgToggle.classList.toggle("active", on);
+      bgToggle.textContent = on ? "BG: PHOTO" : "BG: GRID";
+    });
+
+    /* =====================================================================
+       2. CIRCUIT MINIMALISTE + ANIMATION F1 ENTRE LES GRANDS PRIX
+       ===================================================================== */
+    const trackPath = document.getElementById("gp-track");
+    const progressPath = document.getElementById("gp-track-progress");
+    const nodesLayer = document.getElementById("gp-nodes-layer");
+    const f1Car = document.getElementById("f1-car");
+    const gpTabsEl = document.getElementById("gp-tabs");
+    const trackTelemetry = document.getElementById("track-telemetry");
+    const footGp = document.getElementById("foot-gp");
+
+    const totalLen = trackPath.getTotalLength();
+    progressPath.style.strokeDasharray = totalLen;
+    progressPath.style.strokeDashoffset = totalLen;
+
+    let currentIndex = 0;
+    let currentFraction = 0.04;
+    let animFrame = null;
+    let autoTourTimer = null;
+
+    // Placer la F1 à une fraction donnée (0..1) du tracé SVG avec orientation tangente
+    function placeCarAt(fraction) {
+      const dist = Math.max(0, Math.min(1, fraction)) * totalLen;
+      const pt = trackPath.getPointAtLength(dist);
+      const ahead = trackPath.getPointAtLength(Math.min(totalLen, dist + 2));
+      const behind = trackPath.getPointAtLength(Math.max(0, dist - 2));
+      const angle = Math.atan2(ahead.y - behind.y, ahead.x - behind.x) * (180 / Math.PI);
+
+      f1Car.setAttribute("transform", `translate(${pt.x}, ${pt.y}) rotate(${angle})`);
+      progressPath.style.strokeDashoffset = totalLen * (1 - fraction);
+    }
+
+    // Construire les marqueurs GP directement sur le chemin SVG + boutons rapides
+    const nodeElements = [];
+    const tabElements = [];
+
+    GP_PROJECTS.forEach((gp, idx) => {
+      const pt = trackPath.getPointAtLength(gp.trackStop * totalLen);
+
+      // Marqueur SVG
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      g.setAttribute("class", "gp-node" + (idx === 0 ? " active" : ""));
+      g.setAttribute("transform", `translate(${pt.x}, ${pt.y})`);
+      g.innerHTML = `
+        <circle class="outer" r="14" cx="0" cy="0"></circle>
+        <circle class="core" r="5" cx="0" cy="0"></circle>
+        <text class="gp-round" x="${gp.labelOffset.dx}" y="${gp.labelOffset.dy}" text-anchor="middle">${gp.round}</text>
+        <text class="gp-name" x="${gp.labelOffset.dx}" y="${gp.labelOffset.dy + 15}" text-anchor="middle">${gp.gpName}</text>
+      `;
+      g.addEventListener("click", () => {
+        stopAutoTour();
+        driveCarToGP(idx);
+      });
+      nodesLayer.appendChild(g);
+      nodeElements.push(g);
+
+      // Bouton rapide
+      const tab = document.createElement("button");
+      tab.className = "gp-tab" + (idx === 0 ? " active" : "");
+      tab.innerHTML = `<small>${gp.round}</small><strong>${gp.gpName}</strong>`;
+      tab.addEventListener("click", () => {
+        stopAutoTour();
+        driveCarToGP(idx);
+      });
+      gpTabsEl.appendChild(tab);
+      tabElements.push(tab);
+    });
+
+    // Animation fluide de la F1 d'un Grand Prix à un autre
+    function driveCarToGP(targetIdx, instant = false) {
+      currentIndex = targetIdx;
+      const gp = GP_PROJECTS[targetIdx];
+      const targetFrac = gp.trackStop;
+
+      nodeElements.forEach((n, i) => n.classList.toggle("active", i === targetIdx));
+      tabElements.forEach((t, i) => t.classList.toggle("active", i === targetIdx));
+      renderGPDossier(gp);
+
+      trackTelemetry.textContent = `DESTINATION : ${gp.round} // ${gp.gpName.toUpperCase()}`;
+      footGp.textContent = `${gp.round.replace("ROUND ", "R")} ${gp.gpName.toUpperCase()}`;
+
+      if (animFrame) cancelAnimationFrame(animFrame);
+
+      if (instant) {
+        currentFraction = targetFrac;
+        placeCarAt(currentFraction);
+        return;
+      }
+
+      const startFrac = currentFraction;
+      const startTime = performance.now();
+      const duration = Math.max(450, Math.abs(targetFrac - startFrac) * 1450);
+
+      function step(now) {
+        const elapsed = Math.min(1, (now - startTime) / duration);
+        // Courbe ease-in-out cubique (accélération / freinage F1)
+        const eased = elapsed < 0.5
+          ? 4 * elapsed * elapsed * elapsed
+          : 1 - Math.pow(-2 * elapsed + 2, 3) / 2;
+
+        currentFraction = startFrac + (targetFrac - startFrac) * eased;
+        placeCarAt(currentFraction);
+
+        if (elapsed < 1) {
+          animFrame = requestAnimationFrame(step);
         }
+      }
+      animFrame = requestAnimationFrame(step);
+    }
 
-        let rank = "STINT SOLIDE";
-        let color = "var(--green)";
-        if (rt < 220) { rank = "PURPLE SECTOR // F1 REFLEX"; color = "var(--purple)"; }
-        else if (rt < 290) { rank = "HYPERCAR PACE"; color = "var(--ers)"; }
-        else if (rt > 400) { rank = "BOX FOR SOFT TIRES"; color = "var(--amber)"; }
+    // Affichage de la fiche GP + Galerie photos preuves
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightbox-img");
+    const lightboxCap = document.getElementById("lightbox-cap");
 
-        launchBadge.textContent = rank;
-        launchBadge.style.color = color;
-        rtMsg.innerHTML = `Réaction : <b style="color:${color}">${rt} ms</b>`;
+    function renderGPDossier(gp) {
+      document.getElementById("gp-round-badge").textContent = `${gp.round} // ${gp.gpName.toUpperCase()}`;
+      document.getElementById("gp-circuit-loc").textContent = gp.location;
+      document.getElementById("gp-title").textContent = gp.title;
+      document.getElementById("gp-desc").textContent = gp.desc;
+      document.getElementById("gp-arch").textContent = gp.arch;
+      document.getElementById("gp-specs").innerHTML = gp.specs.map(s => `<li>${s}</li>`).join("");
+      document.getElementById("gp-tags").innerHTML = gp.tags.map(t => `<span class="tag">${t}</span>`).join("");
+      document.getElementById("gp-repo-link").href = gp.repo;
+
+      const photosWrap = document.getElementById("gp-photos");
+      const validPhotos = gp.photos.filter(p => p.url && p.url.trim() !== "").length;
+      document.getElementById("photo-count").textContent = `${validPhotos}/${gp.photos.length} PHOTOS LIÉES`;
+
+      photosWrap.innerHTML = "";
+      gp.photos.forEach((photo, i) => {
+        const slot = document.createElement("div");
+        slot.className = "photo-slot";
+
+        if (photo.url && photo.url.trim() !== "") {
+          slot.innerHTML = `
+            <img src="${photo.url}" alt="${photo.caption}" loading="lazy">
+            <div class="photo-caption">${photo.caption}</div>
+          `;
+          slot.addEventListener("click", () => {
+            lightboxImg.src = photo.url;
+            lightboxCap.textContent = `${gp.round} — ${photo.caption}`;
+            lightbox.classList.add("open");
+          });
+        } else {
+          slot.innerHTML = `
+            <div class="photo-placeholder">
+              <span>[ SLOT PHOTO 0${i + 1} ]</span>
+              <div>${photo.caption}</div>
+            </div>
+          `;
+        }
+        photosWrap.appendChild(slot);
+      });
+    }
+
+    // Contrôles PREV / NEXT / AUTO TOUR
+    const tourBtn = document.getElementById("tour-gp");
+    function stopAutoTour() {
+      if (autoTourTimer) {
+        clearInterval(autoTourTimer);
+        autoTourTimer = null;
+        tourBtn.classList.remove("active");
+        tourBtn.textContent = "▶ AUTO TOUR";
+      }
+    }
+
+    document.getElementById("prev-gp").addEventListener("click", () => {
+      stopAutoTour();
+      driveCarToGP((currentIndex - 1 + GP_PROJECTS.length) % GP_PROJECTS.length);
+    });
+
+    document.getElementById("next-gp").addEventListener("click", () => {
+      stopAutoTour();
+      driveCarToGP((currentIndex + 1) % GP_PROJECTS.length);
+    });
+
+    tourBtn.addEventListener("click", () => {
+      if (autoTourTimer) {
+        stopAutoTour();
+      } else {
+        tourBtn.classList.add("active");
+        tourBtn.textContent = "■ STOP TOUR";
+        driveCarToGP((currentIndex + 1) % GP_PROJECTS.length);
+        autoTourTimer = setInterval(() => {
+          driveCarToGP((currentIndex + 1) % GP_PROJECTS.length);
+        }, 3200);
       }
     });
 
-    // === 4. BANC DE TÉLÉMÉTRIE ERS / EE (CANVAS) ===
-    const canvas = document.getElementById("ers-canvas");
-    const ctx = canvas.getContext("2d");
-    const throttle = document.getElementById("throttle");
-    const regenBtn = document.getElementById("regen-btn");
-    const ersReadout = document.getElementById("ers-readout");
-    const busVStat = document.getElementById("bus-v-stat");
-    const socOut = document.getElementById("soc-out");
+    // Fermeture Lightbox
+    const closeLightbox = () => lightbox.classList.remove("open");
+    document.getElementById("close-lightbox").addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", e => { if (e.target === lightbox) closeLightbox(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeLightbox(); });
 
-    let regenActive = false;
-    let soc = 88.0;
-    const historyV = new Array(110).fill(23.6);
-    const historyI = new Array(110).fill(14);
-    let tick = 0;
+    // Initialisation sur GP 01
+    driveCarToGP(0, true);
 
-    function resizeErs() {
-      const dpr = window.devicePixelRatio || 1;
-      const rect = canvas.getBoundingClientRect();
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    window.addEventListener("resize", resizeErs);
-    resizeErs();
-
-    regenBtn.addEventListener("mousedown", () => { regenActive = true; regenBtn.classList.add("active"); });
-    regenBtn.addEventListener("mouseup", () => { regenActive = false; regenBtn.classList.remove("active"); });
-    regenBtn.addEventListener("mouseleave", () => { regenActive = false; regenBtn.classList.remove("active"); });
-    regenBtn.addEventListener("touchstart", (e) => { e.preventDefault(); regenActive = true; regenBtn.classList.add("active"); });
-    regenBtn.addEventListener("touchend", () => { regenActive = false; regenBtn.classList.remove("active"); });
-
-    function drawTelemetry() {
-      const w = canvas.clientWidth;
-      const h = canvas.clientHeight;
-      const load = Number(throttle.value);
-
-      // Simulation réaliste : V = Voc - I * R_int (Voltage Sag) ou Regen
-      const ripple = Math.sin(tick * 0.25) * 0.12;
-      const current = regenActive ? -18 + ripple * 5 : (load * 0.45) + ripple * 4;
-      const busV = Math.max(19.5, Math.min(25.4, 24.4 - current * 0.085));
-
-      soc = Math.max(15, Math.min(100, soc - current * 0.0018));
-
-      historyV.push(busV); historyV.shift();
-      historyI.push(current); historyI.shift();
-
-      if (gameState === "idle") {
-        setRpmLeds(regenActive ? 25 : load);
-      }
-
-      if (tick % 4 === 0) {
-        ersReadout.textContent = `${regenActive ? "REGEN" : "LOAD: " + load + "%"} | ${busV.toFixed(1)}V | ${current.toFixed(1)}A`;
-        busVStat.textContent = `${busV.toFixed(1)} V`;
-        socOut.textContent = `${Math.round(soc)}%`;
-      }
-
-      ctx.clearRect(0, 0, w, h);
-
-      // Grille
-      ctx.strokeStyle = "rgba(255,255,255,0.06)";
-      ctx.lineWidth = 1;
-      for (let y = 0; y < h; y += h / 4) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-      }
-
-      // Courbe 1 : Tension Bus (Cyan)
-      ctx.strokeStyle = "#00e5ff";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      historyV.forEach((v, i) => {
-        const x = (i / (historyV.length - 1)) * w;
-        const y = h - ((v - 19) / 7) * h;
-        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-
-      // Courbe 2 : Courant / Puissance (Accent)
-      const accentColor = getComputedStyle(document.body).getPropertyValue("--accent").trim();
-      ctx.strokeStyle = regenActive ? "#00d26a" : accentColor;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      historyI.forEach((curr, i) => {
-        const x = (i / (historyI.length - 1)) * w;
-        const y = h - ((curr + 22) / 72) * h;
-        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-      });
-      ctx.stroke();
-
-      tick++;
-      requestAnimationFrame(drawTelemetry);
-    }
-    drawTelemetry();
-
-    // === 5. MODAL INSPECTEUR DE PROJETS ===
-    const projects = {
-      fsae: {
-        code: "P1 // HYPERCAR HV // FORMULE POLYTECHNIQUE MTL",
-        title: "Système de Préchauffage Batterie HV",
-        schema: "[ 120V AC Mains ] ──► [ Protection & Relais ] ──► [ Chauffage Pack ]\n[ Bus 24V DC ]    ──► [ Arduino C++ ]         ◄── [ Sondes Thermiques ]",
-        specs: [
-          "Isolation galvanique claire entre la puissance 120V AC et la logique 24V DC.",
-          "Modélisation électromécanique complète sous SolidWorks & gestion PDM.",
-          "Conception alignée sur les exigences de sécurité haute tension FSAE."
+    /* =====================================================================
+       3. COMPÉTENCES STYLE COCKPIT / VOLANT F1
+       ===================================================================== */
+    const COCKPIT_DATA = {
+      ecu: {
+        channel: "MFD CH-01 // ECU & FIRMWARE",
+        badge: "MAP 1",
+        tools: "TOOLS: VS Code • Git • Wokwi • Arduino IDE",
+        leds: 12,
+        skills: [
+          { name: "C++ Embarqué & Procédural", sub: "Hystérésis, timers non bloquants, ADC", pct: 90 },
+          { name: "Arduino UNO R4 / ESP32-C3", sub: "I2C, PWM, Deep Sleep, capteurs", pct: 88 },
+          { name: "Outils Dev (Git / VS Code / Wokwi)", sub: "Versionning & simulation circuits", pct: 85 }
         ]
       },
-      solar: {
-        code: "P2 // LMP2 POWER // MICRO-RÉSEAU SOLAIRE",
-        title: "Micro-réseau Solaire Intelligent",
-        schema: "[ Panneau PV ] ──► [ ADC 14-bit ] ──► [ Arduino UNO R4 ] ──► [ 74LS247 / 7-Seg ]",
-        specs: [
-          "Acquisition analogique 14-bit avec moyenne glissante logicielle.",
-          "Commutation par seuils à hystérésis et tâches non bloquantes (millis).",
-          "Prototype complet soudé sur perfboard avec décodage matériel BCD."
+      hw: {
+        channel: "MFD CH-02 // HARDWARE & LAB",
+        badge: "MAP 2",
+        tools: "TOOLS: Multimètre • Fer à souder • Draw.io",
+        leds: 14,
+        skills: [
+          { name: "Soudure & Prototypage Perfboard", sub: "Assemblage propre & câblage", pct: 92 },
+          { name: "Diagnostics Multimètre & Pannes", sub: "Voltage sag, continuité, charge", pct: 90 },
+          { name: "Électronique (MOSFET / Boost / Capteurs)", sub: "IRLZ44N, MT3608, SHT30, 74LS247", pct: 86 }
         ]
       },
-      esp32: {
-        code: "P3 // GT3 EMBEDDED // CONTRÔLEUR AUTONOME",
-        title: "Humidificateur Automatisé ESP32 (Badminton)",
-        schema: "[ Li-Ion 18650 + TP4056 ] ─┬─► [ LDO 3.3V (ME6211) → ESP32-C3 + SHT30 I2C ]\n                           └─► [ Boost 5V (MT3608) → MOSFET IRLZ44N → Piézo 108 kHz + Fan ]",
-        specs: [
-          "Commutation low-side Logic-Level 3.3V (220 Ω série + 10 kΩ pull-down) et diode Schottky 1N5819 sur le ventilateur.",
-          "Condensateurs de découplage (470 µF + 100 nF) et sonde inox de coupure à sec.",
-          "Architecture cloisonnée zone sèche / zone humide optimisée pour Deep Sleep."
+      hv: {
+        channel: "MFD CH-03 // HV POWERTRAIN & CAD",
+        badge: "MAP 3",
+        tools: "TOOLS: SolidWorks • PDM • Protocoles FSAE",
+        leds: 13,
+        skills: [
+          { name: "Sécurité Haute Tension (FSAE / EMMEM)", sub: "Isolation 120V AC / 24V DC", pct: 88 },
+          { name: "Conception Mécanique SolidWorks & PDM", sub: "Boîtiers, assemblages, intégration", pct: 85 },
+          { name: "Architecture Électromécanique", sub: "Cloisonnement thermique & étanchéité", pct: 84 }
         ]
       },
-      lab: {
-        code: "P4 // GARAGE LAB // HARDWARE DIAGNOSTICS",
-        title: "Banc de Diagnostic Électrique & Réparation",
-        schema: "[ Pack NiMH / Li-Ion ] ──► [ Test Charge & Voltage Sag (20V DC) ] ──► [ Isolation Défaut ]",
-        specs: [
-          "Mesure de tension à vide vs sous charge au multimètre pour isoler la résistance interne élevée.",
-          "Vérification de continuité d'interrupteurs, diodes de charge et nettoyage PCB à l'isopropylique.",
-          "Remise en état matérielle au fer à souder et validation d'étanchéité."
+      all: {
+        channel: "MFD CH-04 // FULL SYSTEM OVERVIEW",
+        badge: "RACE",
+        tools: "ALL SUBSYSTEMS NOMINAL // POLYTECHNIQUE MTL",
+        leds: 15,
+        skills: [
+          { name: "ECU & Embarqué (C++ / ESP32 / R4)", sub: "Firmware & capteurs I2C", pct: 89 },
+          { name: "Hardware, Soudure & Bench Lab", sub: "Prototypage & diagnostic matériel", pct: 91 },
+          { name: "HV Powertrain & SolidWorks CAD", sub: "FSAE Formule Polytechnique", pct: 86 }
         ]
       }
     };
 
-    const modalBg = document.getElementById("modal-bg");
-    document.querySelectorAll(".timing-row").forEach(row => {
-      row.addEventListener("click", () => {
-        const p = projects[row.dataset.id];
-        document.getElementById("m-code").textContent = p.code;
-        document.getElementById("m-title").textContent = p.title;
-        document.getElementById("m-schema").textContent = p.schema;
-        document.getElementById("m-specs").innerHTML = p.specs.map(s => `<li>${s}</li>`).join("");
-        modalBg.classList.add("open");
+    const wheelLedsEl = document.getElementById("wheel-leds");
+    const wheelLeds = [];
+    for (let i = 0; i < 15; i++) {
+      const d = document.createElement("div");
+      d.className = "w-led";
+      wheelLedsEl.appendChild(d);
+      wheelLeds.push(d);
+    }
+
+    function setWheelLeds(count) {
+      wheelLeds.forEach((led, i) => {
+        led.className = "w-led";
+        if (i < count) {
+          if (i < 5) led.classList.add("g");
+          else if (i < 10) led.classList.add("r");
+          else led.classList.add("p");
+        }
+      });
+    }
+
+    function renderCockpit(key) {
+      const data = COCKPIT_DATA[key];
+      document.getElementById("mfd-channel").textContent = data.channel;
+      document.getElementById("mfd-badge").textContent = data.badge;
+      document.getElementById("mfd-tools").textContent = data.tools;
+      setWheelLeds(data.leds);
+
+      const barsWrap = document.getElementById("mfd-bars");
+      barsWrap.innerHTML = data.skills.map(s => {
+        const filledSegs = Math.round((s.pct / 100) * 20);
+        let segsHtml = "";
+        for (let i = 0; i < 20; i++) {
+          const on = i < filledSegs ? (i >= 15 ? "on high" : "on") : "";
+          segsHtml += `<span class="seg ${on}"></span>`;
+        }
+        return `
+          <div class="gauge-item">
+            <div class="gauge-head">
+              <span>${s.name}</span>
+              <span style="color:var(--cyan);font-weight:700;">${s.pct}%</span>
+            </div>
+            <div class="gauge-sub" style="margin-bottom:0.35rem;">${s.sub}</div>
+            <div class="seg-bar">${segsHtml}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    const rotaryBtns = document.querySelectorAll(".rotary-btn");
+    rotaryBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        rotaryBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderCockpit(btn.dataset.dial);
       });
     });
 
-    const closeModal = () => modalBg.classList.remove("open");
-    document.getElementById("m-close").addEventListener("click", closeModal);
-    modalBg.addEventListener("click", e => { if (e.target === modalBg) closeModal(); });
-    document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+    renderCockpit("ecu");
 
-    // === 6. COPIE EMAIL + HORLOGE PIT WALL ===
-    const copyMail = document.getElementById("copy-mail");
-    copyMail.addEventListener("click", () => {
+    /* =====================================================================
+       4. COPIE EMAIL + HORLOGE
+       ===================================================================== */
+    const copyEmailBtn = document.getElementById("copy-email");
+    copyEmailBtn.addEventListener("click", () => {
       navigator.clipboard.writeText("clark.he@polymtl.ca").then(() => {
-        copyMail.textContent = "RADIO COPY ✓ (COPIÉ)";
-        setTimeout(() => copyMail.textContent = "Copier : clark.he@polymtl.ca", 2000);
+        copyEmailBtn.textContent = "COPIÉ ✓ (clark.he@polymtl.ca)";
+        setTimeout(() => copyEmailBtn.textContent = "Copier : clark.he@polymtl.ca", 2000);
       });
     });
 
-    const clock = document.getElementById("clock");
-    const tickClock = () => clock.textContent = new Date().toLocaleTimeString("fr-CA", { hour12: false });
-    tickClock();
-    setInterval(tickClock, 1000);
+    const footClock = document.getElementById("foot-clock");
+    const updateClock = () => footClock.textContent = new Date().toLocaleTimeString("fr-CA", { hour12: false });
+    updateClock();
+    setInterval(updateClock, 1000);
   </script>
 </body>
 </html>
